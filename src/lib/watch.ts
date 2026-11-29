@@ -65,13 +65,19 @@ async function loadCatalogue(channelId: string): Promise<Catalogue> {
   }
 
   try {
-    const videos = await fetchUploads(channelId, key);
     // The series set up for every channel, plus any for this channel in particular
     const known = [...seriesDetails, ...(channelSeries[channelId] ?? [])];
-    const playlists = new Map<string, string[]>();
-    for (const series of known) {
-      if (series.playlistId) playlists.set(series.slug, await fetchPlaylist(series.playlistId, key, SERIES_PLAYLIST_LIMIT));
-    }
+    // The uploads and each series' playlist are fetched side by side rather than one after
+    // another: a cold fetch is a few round trips long instead of a few dozen
+    const [videos, playlistIds] = await Promise.all([
+      fetchUploads(channelId, key),
+      Promise.all(
+        known.flatMap((series) =>
+          series.playlistId ? [fetchPlaylist(series.playlistId, key, SERIES_PLAYLIST_LIMIT).then((ids) => [series.slug, ids] as const)] : [],
+        ),
+      ),
+    ]);
+    const playlists = new Map<string, string[]>(playlistIds);
     const catalogue = buildCatalogue(videos, playlists, known);
     cacheLife({ stale: 300, revalidate: 900, expire: 86_400 });
     if (catalogue.messages.length === 0) return sampleCatalogue();
@@ -139,18 +145,19 @@ async function fetchPlaylist(playlistId: string, key: string, limit = 50): Promi
 async function fetchUploads(channelId: string, key: string): Promise<Video[]> {
   // The uploads playlist is the channel ID with "UC" swapped for "UU".
   const ids = await fetchPlaylist(`UU${channelId.slice(2)}`, key, MAX_VIDEOS);
-  const videos: Video[] = [];
-  for (let i = 0; i < ids.length; i += 50) {
-    const batch = await youtube<{ items?: Video[] }>("videos", {
-      part: "snippet,contentDetails,liveStreamingDetails,status,player",
-      id: ids.slice(i, i + 50).join(","),
-      // Asking for a player size makes YouTube report each video's shape, so upright Shorts can be told apart.
-      maxHeight: "720",
-      key,
-    });
-    videos.push(...(batch.items ?? []));
-  }
-  return videos;
+  // Their details 50 at a time, all batches at once (Promise.all keeps them in order)
+  const batches = await Promise.all(
+    Array.from({ length: Math.ceil(ids.length / 50) }, (_, b) =>
+      youtube<{ items?: Video[] }>("videos", {
+        part: "snippet,contentDetails,liveStreamingDetails,status,player",
+        id: ids.slice(b * 50, b * 50 + 50).join(","),
+        // Asking for a player size makes YouTube report each video's shape, so upright Shorts can be told apart.
+        maxHeight: "720",
+        key,
+      }),
+    ),
+  );
+  return batches.flatMap((batch) => batch.items ?? []);
 }
 
 // ——— Building the catalogue ———

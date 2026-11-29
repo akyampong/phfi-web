@@ -21,6 +21,7 @@ export function MessageCard({
   withSummary = false,
   large = false,
   progress,
+  detail,
 }: {
   message: Message;
   sizes: string;
@@ -31,6 +32,8 @@ export function MessageCard({
   large?: boolean;
   /** How far through it someone is, 0 to 1: a thin bar along the bottom of the picture. */
   progress?: number;
+  /** Replaces the date line, e.g. "12 min left". */
+  detail?: string;
 }) {
   return (
     <Link href={`/watch/${message.slug}`} className="group block">
@@ -64,8 +67,12 @@ export function MessageCard({
           <span className={groupUnderline}>{message.title}</span>
         </h3>
         <p className={`mt-2 ${metaCaps}`}>
-          {formatDate(message.date)}
-          {message.meeting && ` · ${message.meeting}`}
+          {detail ?? (
+            <>
+              {formatDate(message.date)}
+              {message.meeting && ` · ${message.meeting}`}
+            </>
+          )}
         </p>
         {withSummary && message.summary && (
           <p className="mt-2.5 line-clamp-2 text-[0.95rem] leading-relaxed text-body">{message.summary}</p>
