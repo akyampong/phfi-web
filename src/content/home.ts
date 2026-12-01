@@ -240,7 +240,7 @@ export const nextSteps: {
   {
     label: "Give",
     title: "Help the fellowship reach further.",
-    action: "Give online",
+    action: "Ways to give",
     href: "/give",
     art: { motif: "orbits", palette: "sand" },
     photo: unsplash(

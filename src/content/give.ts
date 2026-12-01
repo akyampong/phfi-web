@@ -80,6 +80,12 @@ export const givingSupports: { title: string; text: string }[] = [
 ];
 
 /**
+ * Whether the "Give online" panel shows on /give. Off until a payment provider is connected:
+ * the page then leads with the account details instead, and nothing mentions card or crypto.
+ */
+export const onlineGivingReady = false;
+
+/**
  * Online giving: the choices the "Give online" panel offers. NOT CONNECTED YET: no payment
  * provider is set up, so the panel says online giving is coming soon when someone tries it.
  */
@@ -106,18 +112,14 @@ export const onlineGiving = {
   ],
 };
 
-/** Reassurances beside the giving form. Keep them true. */
-export const givingPromises = [
-  "Cedis, dollars, euros or pounds",
-  "One time or every month",
-  "Card, mobile money, bank or crypto",
-];
+/** Reassurances beside the "Give online" card (shown once online giving is ready). Keep them true. */
+export const givingPromises = ["Cedis, dollars, euros or pounds", "One time or every month", "Card, mobile money, bank or crypto"];
 
 /**
  * Questions people ask about giving. SAMPLE ANSWERS: check each one is true for PHFI before
  * launch (especially once online giving is connected).
  */
-export const givingFaqs: { question: string; answer: string }[] = [
+const onlineFaqs: { question: string; answer: string }[] = [
   {
     question: "Can I give from outside Ghana?",
     answer:
@@ -132,6 +134,24 @@ export const givingFaqs: { question: string; answer: string }[] = [
     question: "Can I give every month?",
     answer: "Yes. Choose Monthly when you give online, and your gift will repeat on the same day each month until you change it.",
   },
+];
+
+/** The same questions while there's no online giving: transfers only. */
+const transferFaqs: { question: string; answer: string }[] = [
+  {
+    question: "Can I give from outside Ghana?",
+    answer:
+      "Yes. Transfer to our GT Bank account in dollars, euros or pounds. Your bank may ask for the branch and SWIFT code: get in touch and we’ll send them.",
+  },
+  {
+    question: "Can I give every month?",
+    answer:
+      "Yes. Set up a standing order with your bank to one of our accounts, with your name as the reference so we know who to thank.",
+  },
+];
+
+export const givingFaqs: { question: string; answer: string }[] = [
+  ...(onlineGivingReady ? onlineFaqs : transferFaqs),
   {
     question: "What’s the difference between a tithe and an offering?",
     answer:
