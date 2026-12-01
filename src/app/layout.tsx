@@ -6,7 +6,7 @@ import { ThemeScript } from "@/components/layout/theme-script";
 import { SignInModal } from "@/components/auth/sign-in-modal";
 import { Drawers } from "@/components/drawers/drawers";
 import { googleEnabled } from "@/lib/auth";
-import { siteConfig } from "@/config/site";
+import { indexingAllowed, siteConfig } from "@/config/site";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -21,6 +21,8 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.shortName}`,
   },
   description: siteConfig.description,
+  // Kept out of search results until launch (see indexingAllowed)
+  robots: indexingAllowed ? undefined : { index: false, follow: false },
 };
 
 /** The browser's own bar colour follows the mode (paper in each). */

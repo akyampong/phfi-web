@@ -14,6 +14,12 @@ export const siteConfig = {
     "Live fellowship every Tuesday and Thursday, and teaching to keep with you all week.",
 };
 
+/**
+ * Whether search engines may list the site: only with ALLOW_INDEXING=1, set once the sample
+ * content has been replaced and the site is launched. Read at build time.
+ */
+export const indexingAllowed = process.env.ALLOW_INDEXING === "1";
+
 export const mainNav: NavItem[] = [
   { label: "Watch", href: "/watch", match: ["/live", "/podcast"], showsLive: true },
   { label: "Read", href: "/read", match: ["/topics", "/scripture"] },
