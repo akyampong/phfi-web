@@ -78,17 +78,13 @@ export function ThisWeek({ week }: { week: ThisWeekData }) {
             <span aria-hidden className="text-[1.35rem] leading-none">🙏🏾</span>
             Prayer points
           </h3>
-          <ol className="mt-7 flex flex-col gap-6">
-            {week.prayerPoints.map((point, i) => (
-              // Number and text share a baseline, so the number sits on the first line
-              <li key={point} className="flex items-baseline gap-4">
-                <span aria-hidden className="w-6 shrink-0 text-[0.95rem] font-semibold tabular-nums text-muted">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+          <ul className="mt-7 flex flex-col gap-6">
+            {week.prayerPoints.map((point) => (
+              <li key={point}>
                 <p className={bodyText}>{point}</p>
               </li>
             ))}
-          </ol>
+          </ul>
           <Link href="#pray" className={`${buttonPrimary} mt-9`}>
             Send a prayer request
           </Link>

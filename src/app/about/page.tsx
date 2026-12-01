@@ -240,17 +240,14 @@ function Beliefs() {
           We hold to the historic Christian faith. In short, these are the things we stand on together.
         </p>
       </Reveal>
-      <ol className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+      <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
         {beliefs.map((belief, i) => (
           <Reveal as="li" key={belief.title} order={i % 3}>
-            <span aria-hidden className="text-sm font-semibold tabular-nums text-muted">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <h3 className="mt-3 text-title text-ink">{belief.title}</h3>
+            <h3 className="text-title text-ink">{belief.title}</h3>
             <p className="mt-2.5 text-[1rem] leading-relaxed text-body">{belief.text}</p>
           </Reveal>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }

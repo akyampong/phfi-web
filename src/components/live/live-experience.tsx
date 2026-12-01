@@ -229,16 +229,13 @@ function PrayAlong({ week }: { week: ThisWeek }) {
       </figure>
       <div>
         <h2 className="text-xs font-semibold uppercase text-muted">Prayer points</h2>
-        <ol className="mt-4 flex flex-col gap-4">
-          {week.prayerPoints.map((point, i) => (
-            <li key={point} className="flex items-baseline gap-3">
-              <span aria-hidden className="w-5 shrink-0 text-sm font-semibold tabular-nums text-muted">
-                {String(i + 1).padStart(2, "0")}
-              </span>
+        <ul className="mt-4 flex flex-col gap-4">
+          {week.prayerPoints.map((point) => (
+            <li key={point}>
               <p className="text-[0.98rem] leading-relaxed text-body">{point}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
       <Link
         href="#pray"
