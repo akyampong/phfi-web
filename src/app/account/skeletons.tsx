@@ -26,7 +26,7 @@ export function HeaderSkeleton() {
 
 /** The next gathering card. */
 export function GatheringSkeleton() {
-  return <span className={`${block} block h-72 rounded-squircle-md md:h-60`} />;
+  return <span className={`${block} block h-[28rem] rounded-squircle-md md:h-[22rem] lg:h-[24rem]`} />;
 }
 
 /** A heading and a row of three cards. */

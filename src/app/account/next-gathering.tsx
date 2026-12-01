@@ -20,34 +20,34 @@ export function NextGathering() {
 
   return (
     <section aria-labelledby="next-gathering-title" className="grid overflow-hidden rounded-squircle-md bg-canvas md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="relative aspect-[2/1] md:aspect-auto md:min-h-60">
+      <div className="relative aspect-[2/1] md:aspect-auto md:min-h-[22rem] lg:min-h-[24rem]">
         {next ? (
           <MeetingArt art={next.meeting.art} uid="account-next" className="absolute inset-0 size-full" />
         ) : (
           <span className={`absolute inset-0 ${block} rounded-none`} />
         )}
       </div>
-      <div className="flex flex-col justify-center p-6 sm:p-8 md:p-10">
+      <div className="flex flex-col justify-center p-7 sm:p-9 md:px-12 md:py-12 lg:px-14">
         <p className={metaCaps}>Your next gathering</p>
         {next ? (
           <>
-            <h2 id="next-gathering-title" className="mt-3 text-section text-ink">
+            <h2 id="next-gathering-title" className="mt-5 text-section text-ink">
               {next.meeting.name}
             </h2>
-            <p className="mt-2 text-[1rem] font-medium text-ink">
+            <p className="mt-3 text-[1rem] font-medium text-ink">
               {describeOccurrence(next)}
               {next.timed && <span className="font-normal text-muted"> · {fromNow(next.start, now!)}</span>}
             </p>
-            <p className="mt-3 max-w-[44ch] text-[0.95rem] leading-relaxed text-body">{next.meeting.description}</p>
+            <p className="mt-5 max-w-[44ch] text-[1rem] leading-relaxed text-body">{next.meeting.description}</p>
           </>
         ) : (
-          <div id="next-gathering-title" className="mt-3 flex flex-col gap-3">
+          <div id="next-gathering-title" className="mt-5 flex flex-col gap-4">
             <span className={`${block} h-7 w-56`} />
             <span className={`${block} h-4 w-64`} />
             <span className={`${block} h-4 w-full max-w-[22rem]`} />
           </div>
         )}
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-9 flex flex-wrap gap-2">
           <a href="/calendar.ics" className={actionButton}>
             <CalendarPlus aria-hidden className="size-4" />
             Add to calendar
