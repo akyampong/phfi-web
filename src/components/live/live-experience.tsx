@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, HandHeart, Heart, PanelRightClose, PanelRightOpen, Radio } from "lucide-react";
+import { ArrowUpRight, HandHeart, Heart, MessageSquareText, PanelRightClose, PanelRightOpen, Radio, X } from "lucide-react";
 import { StartedAgo, useNow } from "@/components/live/schedule";
 import { ShareButton } from "@/components/ui/share-button";
 import { actionButton } from "@/components/ui/styles";
@@ -14,13 +14,21 @@ import { useIsDark } from "@/lib/theme";
 import { useUnloadWhenHidden } from "@/lib/use-unload-when-hidden";
 import { occurrencesBetween, wallDate } from "@/lib/schedule";
 
-type Stream = { videoId: string; title: string; viewers?: number; startedAt?: string };
+type Stream = {
+  videoId: string;
+  title: string;
+  viewers?: number;
+  startedAt?: string;
+  /** Filmed upright, like a Short (see Broadcast in lib/youtube.ts). */
+  vertical?: boolean;
+};
 
 /**
- * The live page while a stream is on, in the site's light or dark mode: the player, and beside it (below on
- * phones, where the player stays pinned at the top) a panel to chat or pray along with this
- * week's verse and prayer points. Above: a live status bar (the meeting, people watching, how
- * long it's been on) and quick actions (share, prayer request, give, YouTube, theatre mode).
+ * The live page while a stream is on, in the site's light or dark mode. Wide screens: a live
+ * status bar (the meeting, people watching, how long it's been on) and quick actions (share,
+ * prayer request, give, YouTube, theatre mode), then the player with a panel beside it to chat
+ * or pray along with this week's verse and prayer points. Phones and tablets: laid out like the
+ * YouTube app, filling the screen with nothing to scroll (see the return below).
  *
  * It keeps itself current from the page's shared live check: the watching count updates, and
  * if the stream ends while someone is here they see a calm "stream has ended" screen rather
@@ -31,6 +39,9 @@ export function LiveExperience({ stream, host, week }: { stream: Stream; host: s
   const now = useNow();
   const [theatre, setTheatre] = useState(false);
   const [tab, setTab] = useState<"chat" | "pray">("chat");
+  /** An upright stream on a phone: whether the chat is pulled up over the video. */
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const vertical = Boolean(stream.vertical);
   // Only trust "not live" once this page has asked for itself (not from an earlier page).
   const [checked, setChecked] = useState(false);
   const dark = useIsDark();
@@ -49,69 +60,103 @@ export function LiveExperience({ stream, host, week }: { stream: Stream; host: s
     void refreshLiveStatus().finally(() => setChecked(true));
   }, []);
 
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheetOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
+
   const ended = checked && !status.live;
   const viewers = status.live ? (status.viewers ?? stream.viewers) : undefined;
   const meeting = now ? currentMeeting(now) : undefined;
   const title = (status.live && status.title) || stream.title;
 
+  const badge = ended ? (
+    <span className="inline-flex h-6 items-center rounded-[0.4rem] bg-ink/10 px-2 text-[0.7rem] font-bold uppercase tracking-[0.06em] lg:h-7 lg:rounded-squircle-xs lg:px-2.5 lg:text-xs">
+      Ended
+    </span>
+  ) : (
+    <span className="inline-flex h-6 items-center gap-1 rounded-[0.4rem] bg-live px-2 text-[0.7rem] font-bold uppercase tracking-[0.06em] text-white lg:h-7 lg:gap-1.5 lg:rounded-squircle-xs lg:px-2.5 lg:text-xs">
+      <Radio aria-hidden className="animate-live size-3 lg:size-3.5" strokeWidth={2.25} />
+      Live
+    </span>
+  );
+  const watching = viewers !== undefined && `${viewers.toLocaleString()} watching`;
+  const started = !ended && stream.startedAt && <StartedAgo at={stream.startedAt} />;
+
+  // Share, prayer request, give and YouTube: a wrapping row on wide screens, and on phones one
+  // row that scrolls sideways, like the buttons under a YouTube video
+  const actions = (chip: string) => (
+    <>
+      <ShareButton title={title} path="/live" className={chip} />
+      <Link href="#pray" className={chip}>
+        <HandHeart aria-hidden className="size-4" />
+        Prayer request
+      </Link>
+      <Link href="/give" className={chip}>
+        <Heart aria-hidden className="size-4" />
+        Give
+      </Link>
+      <a href={`https://www.youtube.com/watch?v=${stream.videoId}`} target="_blank" rel="noreferrer" className={chip}>
+        YouTube
+        <ArrowUpRight aria-hidden className="size-4" />
+      </a>
+    </>
+  );
+
   return (
-    <section aria-labelledby="stream-title" className="container-page pb-16 pt-4 lg:pb-24 lg:pt-6">
-      {/* Status bar: what's on and how many are here, with the quick actions */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    // Wide screens: the status bar and actions, the player with the chat beside it, then the title.
+    // Phones and tablets: like the YouTube app, the screen is the stream and nothing to scroll:
+    // the player edge to edge at the top, the title and details, the actions, and the chat
+    // filling the rest. Turned on its side, a phone shows the player at full height instead.
+    // An upright stream (filmed on a phone) gets the screen to itself, like an upright YouTube
+    // live: the player fills it above a slim strip of title and actions, and the chat slides
+    // up over the lower part of the video from a "Chat" button.
+    <section
+      aria-label={title}
+      data-live-app
+      className="lg:container-page max-lg:flex max-lg:h-[calc(100svh-3.5rem)] max-lg:flex-col lg:pb-24 lg:pt-6 phone-landscape:block phone-landscape:h-auto"
+    >
+      {/* Wide screens: what's on and how many are here, with the quick actions */}
+      <div className="hidden flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:flex">
         <div aria-live="polite" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          {ended ? (
-            <span className="inline-flex h-7 items-center rounded-squircle-xs bg-ink/10 px-2.5 text-xs font-bold uppercase tracking-[0.06em]">
-              Ended
-            </span>
-          ) : (
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-squircle-xs bg-live px-2.5 text-xs font-bold uppercase tracking-[0.06em] text-white">
-              <Radio aria-hidden className="animate-live size-3.5" strokeWidth={2.25} />
-              Live
-            </span>
-          )}
+          {badge}
           {meeting && <span className="font-semibold">{meeting.name}</span>}
-          {viewers !== undefined && <span className="text-muted">{viewers.toLocaleString()} watching</span>}
-          {!ended && stream.startedAt && (
-            <span className="text-muted">
-              <StartedAgo at={stream.startedAt} />
-            </span>
-          )}
+          {watching && <span className="text-muted">{watching}</span>}
+          {started && <span className="text-muted">{started}</span>}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ShareButton title={title} path="/live" />
-          <Link href="#pray" className={actionButton}>
-            <HandHeart aria-hidden className="size-4" />
-            Prayer request
-          </Link>
-          <Link href="/give" className={actionButton}>
-            <Heart aria-hidden className="size-4" />
-            Give
-          </Link>
-          <a href={`https://www.youtube.com/watch?v=${stream.videoId}`} target="_blank" rel="noreferrer" className={actionButton}>
-            YouTube
-            <ArrowUpRight aria-hidden className="size-4" />
-          </a>
-          {/* Theatre mode: hide the side panel so the player gets the full width (wide screens only) */}
-          <button
-            type="button"
-            onClick={() => setTheatre((t) => !t)}
-            aria-pressed={theatre}
-            className={`${actionButton} hidden lg:inline-flex`}
-          >
+          {actions(actionButton)}
+          {/* Theatre mode: hide the side panel so the player gets the full width */}
+          <button type="button" onClick={() => setTheatre((t) => !t)} aria-pressed={theatre} className={actionButton}>
             {theatre ? <PanelRightOpen aria-hidden className="size-4" /> : <PanelRightClose aria-hidden className="size-4" />}
             {theatre ? "Show chat" : "Theatre mode"}
           </button>
         </div>
       </div>
 
-      <div className={`mt-4 grid gap-4 lg:gap-5 ${theatre ? "" : "lg:grid-cols-[minmax(0,1fr)_24rem]"}`}>
-        {/* The player. On phones it stays pinned under the header while the chat scrolls. */}
-        <div className="sticky top-14 z-10 -mx-5 md:-mx-8 lg:static lg:mx-0">
+      <div
+        // overflow-hidden: the chat sheet waits below the screen while closed, without making the page scroll
+        className={`max-lg:relative max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col max-lg:overflow-hidden lg:mt-4 lg:grid lg:gap-5 phone-landscape:block ${
+          theatre ? "" : "lg:grid-cols-[minmax(0,1fr)_24rem]"
+        }`}
+      >
+        {/* The player: edge to edge on phones (the full height of the screen when turned sideways) */}
+        <div
+          className={`bg-black lg:bg-transparent phone-landscape:h-[calc(100svh-3.5rem)] ${
+            vertical ? "max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:justify-center" : "shrink-0"
+          }`}
+        >
+          {/* Upright on phones: as tall as the space allows, and as wide as that makes it. Wide
+              screens keep the usual frame, where YouTube fits an upright video in the middle. */}
           <div
             className={`relative aspect-video overflow-hidden bg-black lg:rounded-squircle-lg ${
-              theatre ? "mx-auto lg:max-w-[calc((100svh-11rem)*16/9)]" : ""
-            }`}
+              vertical
+                ? "max-lg:aspect-[9/16] max-lg:h-full max-lg:max-w-full"
+                : "phone-landscape:mx-auto phone-landscape:h-full phone-landscape:w-[calc((100svh-3.5rem)*16/9)] phone-landscape:max-w-full"
+            } ${theatre ? "mx-auto lg:max-w-[calc((100svh-11rem)*16/9)]" : ""}`}
           >
             <iframe
               ref={playerRef}
@@ -130,22 +175,69 @@ export function LiveExperience({ stream, host, week }: { stream: Stream; host: s
           </div>
         </div>
 
-        {/* Chat and Pray along: beside the player on wide screens (same height), below it on phones */}
+        {/* Phones and tablets: the title and details under the player, then the actions */}
+        <div className={`shrink-0 px-4 pt-3.5 md:px-8 lg:hidden ${vertical ? "pb-[max(0.875rem,env(safe-area-inset-bottom))]" : ""}`}>
+          <h1 className={`${vertical ? "line-clamp-1" : "line-clamp-2"} text-[1.0625rem] font-semibold leading-snug text-ink`}>{title}</h1>
+          <p aria-live="polite" className="mt-2 flex items-center gap-2 overflow-hidden whitespace-nowrap text-[0.8125rem] text-muted">
+            {badge}
+            {[meeting?.name, watching].filter(Boolean).join(" · ")}
+            {started && (
+              <>
+                {(meeting || watching) && <span aria-hidden>·</span>}
+                <span className="truncate">{started}</span>
+              </>
+            )}
+          </p>
+          <div className="-mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:px-8 [&::-webkit-scrollbar]:hidden">
+            {vertical && (
+              <button
+                type="button"
+                onClick={() => setSheetOpen(true)}
+                aria-expanded={sheetOpen}
+                aria-controls="live-panel"
+                className={`${actionButton} shrink-0`}
+              >
+                <MessageSquareText aria-hidden className="size-4" />
+                Chat
+              </button>
+            )}
+            {actions(`${actionButton} shrink-0`)}
+          </div>
+        </div>
+
+        {/* Chat and Pray along: beside the player on wide screens (same height); on phones and
+            tablets they fill the rest of the screen under the actions, or for an upright stream
+            slide up over the video as a sheet */}
         {/* Just an outline in light mode (a slight lift in dark, where an outline alone reads faintly).
             Everything inside sits 6px in from the panel's edge, so the panel's outline shows all the
             way round, and inner corners are the panel's 18px less that gap: 12px (rounded-squircle-xs) */}
         <aside
-          className={`flex h-[70svh] flex-col gap-1.5 overflow-hidden rounded-squircle-sm p-1.5 ring-1 ring-rule ring-inset lg:h-auto dark:bg-canvas ${
-            theatre ? "lg:hidden" : ""
-          }`}
+          id="live-panel"
+          className={`flex flex-col gap-1.5 overflow-hidden rounded-squircle-sm p-1.5 ring-1 ring-rule ring-inset dark:bg-canvas ${
+            vertical
+              ? `max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:h-[min(62%,32rem)] max-lg:rounded-b-none max-lg:bg-paper max-lg:pb-[max(0.375rem,env(safe-area-inset-bottom))] max-lg:shadow-[0_-16px_48px_rgba(0,0,0,0.4)] max-lg:ring-0 max-lg:transition-[translate,visibility] max-lg:duration-300 max-lg:ease-out motion-reduce:transition-none ${
+                  sheetOpen ? "" : "max-lg:invisible max-lg:translate-y-full"
+                }`
+              : "max-lg:mx-3 max-lg:mb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:mt-3.5 max-lg:min-h-0 max-lg:flex-1 md:max-lg:mx-8 phone-landscape:h-[85svh]"
+          } ${theatre ? "lg:hidden" : ""}`}
         >
-          <div role="tablist" aria-label="Alongside the stream" className="flex gap-1">
+          <div role="tablist" aria-label="Alongside the stream" className="flex items-center gap-1">
             <TabButton id="chat" active={tab === "chat"} onClick={() => setTab("chat")}>
               Chat
             </TabButton>
             <TabButton id="pray" active={tab === "pray"} onClick={() => setTab("pray")}>
               Pray along
             </TabButton>
+            {vertical && (
+              <button
+                type="button"
+                aria-label="Close chat"
+                onClick={() => setSheetOpen(false)}
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-squircle-xs text-muted transition-colors hover:bg-ink/5 hover:text-ink lg:hidden"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            )}
           </div>
           <div role="tabpanel" id="live-panel-chat" aria-labelledby="live-tab-chat" hidden={tab !== "chat"}
             className="relative min-h-0 flex-1 overflow-hidden rounded-squircle-xs"
@@ -170,7 +262,7 @@ export function LiveExperience({ stream, host, week }: { stream: Stream; host: s
         </aside>
       </div>
 
-      <h1 id="stream-title" className="mt-6 max-w-[40ch] text-headline text-balance text-ink">
+      <h1 className="mt-6 hidden max-w-[40ch] text-headline text-balance text-ink lg:block">
         {title}
       </h1>
     </section>

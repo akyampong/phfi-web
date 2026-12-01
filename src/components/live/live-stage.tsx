@@ -24,8 +24,8 @@ export async function LiveStage() {
 
   // YouTube only shows its chat on the site named here, so it must match the page's own host.
   const host = (await headers()).get("host")?.split(":")[0] ?? "localhost";
-  const { videoId, title, viewers, startedAt } = state.broadcast;
-  return <LiveExperience stream={{ videoId, title, viewers, startedAt }} host={host} week={thisWeek} />;
+  const { videoId, title, viewers, startedAt, vertical } = state.broadcast;
+  return <LiveExperience stream={{ videoId, title, viewers, startedAt, vertical }} host={host} week={thisWeek} />;
 }
 
 /**
@@ -79,9 +79,10 @@ async function LiveOffline() {
 /** A faint space the size of the player while the live status loads. */
 export function LiveStageSkeleton() {
   return (
-    <div aria-hidden className="container-page pb-16 pt-4 lg:pt-6">
-      <div className="h-7" />
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-5">
+    // Phones: the player edge to edge at the top, as the live page shows it
+    <div aria-hidden className="lg:container-page lg:pb-16 lg:pt-6">
+      <div className="hidden h-7 lg:block" />
+      <div className="grid lg:mt-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-5">
         <div className="aspect-video bg-ink/[0.05] lg:rounded-squircle-lg" />
         <div className="hidden rounded-squircle-md bg-ink/[0.05] lg:block" />
       </div>

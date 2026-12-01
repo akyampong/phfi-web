@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* `phone-landscape:` utilities: a phone turned on its side (wide, but too short for anything
+   beside the video) */
+@custom-variant phone-landscape (@media (orientation: landscape) and (height < 32rem));
+
+/* While a stream plays on phones and tablets, /live fills the screen like a video app, so
+   there's no footer to scroll down to beneath it (see LiveExperience) */
+@media (width < 64rem) {
+  body:has([data-live-app]) > footer {
+    display: none;
+  }
+}
+
 /* `dark:` utilities: on when the device is dark (unless Light was chosen) or Dark was chosen */
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {

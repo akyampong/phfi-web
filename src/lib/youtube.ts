@@ -23,6 +23,11 @@ export type Broadcast = {
   scheduledFor?: string;
   /** People watching right now, when YouTube reports it. */
   viewers?: number;
+  /**
+   * Filmed upright (on a phone held up, like a Short). YouTube doesn't report a live stream's
+   * shape, so this is read from its title or description: #vertical or #shorts in either.
+   */
+  vertical?: boolean;
 };
 
 export type LiveState =
@@ -33,13 +38,15 @@ export type LiveState =
 const api = "https://www.googleapis.com/youtube/v3";
 
 export async function getLiveState(): Promise<LiveState> {
-  const preview = process.env.NODE_ENV !== "production" ? process.env.LIVE_PREVIEW_VIDEO_ID : undefined;
-  // The channel and preview video are passed in, so they are part of the cache key:
-  // changing either takes effect straight away instead of after the cached answer expires.
-  return checkChannel(process.env.YOUTUBE_CHANNEL_ID ?? "", preview ?? "");
+  const dev = process.env.NODE_ENV !== "production";
+  const preview = dev ? process.env.LIVE_PREVIEW_VIDEO_ID : undefined;
+  const previewVertical = dev && process.env.LIVE_PREVIEW_VERTICAL === "1";
+  // The channel and preview settings are passed in, so they are part of the cache key:
+  // changing one takes effect straight away instead of after the cached answer expires.
+  return checkChannel(process.env.YOUTUBE_CHANNEL_ID ?? "", preview ?? "", previewVertical);
 }
 
-async function checkChannel(channelId: string, preview: string): Promise<LiveState> {
+async function checkChannel(channelId: string, preview: string, previewVertical: boolean): Promise<LiveState> {
   "use cache";
   // YouTube is asked at most about every 30 seconds, however many visitors are checking
   // (about 5,800 of the API's 10,000 daily units at worst). `expire` only just past
@@ -51,7 +58,12 @@ async function checkChannel(channelId: string, preview: string): Promise<LiveSta
   if (preview) {
     return {
       status: "live",
-      broadcast: { videoId: preview, title: "Preview stream", startedAt: new Date(Date.now() - 18 * 60_000).toISOString() },
+      broadcast: {
+        videoId: preview,
+        title: "Preview stream",
+        startedAt: new Date(Date.now() - 18 * 60_000).toISOString(),
+        vertical: previewVertical,
+      },
     };
   }
 
@@ -106,7 +118,7 @@ export async function isLiveNow(): Promise<boolean> {
 
 type Video = {
   id: string;
-  snippet: { title: string; liveBroadcastContent: "live" | "upcoming" | "none" };
+  snippet: { title: string; description?: string; liveBroadcastContent: "live" | "upcoming" | "none" };
   liveStreamingDetails?: {
     actualStartTime?: string;
     scheduledStartTime?: string;
@@ -122,6 +134,7 @@ function toBroadcast(video: Video): Broadcast {
     startedAt: details?.actualStartTime,
     scheduledFor: details?.scheduledStartTime,
     viewers: details?.concurrentViewers ? Number(details.concurrentViewers) : undefined,
+    vertical: /#(vertical|shorts)\b/i.test(`${video.snippet.title} ${video.snippet.description ?? ""}`),
   };
 }
 
