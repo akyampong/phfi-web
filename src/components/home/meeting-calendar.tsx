@@ -30,7 +30,7 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
  * stream), or, once it
  * has passed, watch the recaps. The × button, the Escape key or changing month closes it.
  *
- * Days are worked out in the visitor's own time zone, so a 7 PM GMT meeting lands on the
+ * Days are worked out in the visitor's own time zone, so an 8 PM GMT meeting lands on the
  * right date wherever they are. That needs the browser's clock and zone, so the server
  * renders an empty grid of the same size and the browser fills it in.
  */

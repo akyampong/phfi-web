@@ -86,7 +86,7 @@ export type Meeting = {
   weekday: number;
   /** "weekly" meets every week; "last" meets on the last such weekday of the month. */
   frequency: "weekly" | "last";
-  /** Short description shown under the name, e.g. "Tuesdays, 7:00 PM". */
+  /** Short description shown under the name, e.g. "Tuesdays, 8:00–9:00 PM". */
   summary: string;
   /** Start time in the meeting time zone, 24-hour "HH:MM". Leave out when there is no fixed start. */
   startTime?: string;
@@ -102,9 +102,9 @@ export const meetingSchedule: Meeting[] = [
     name: "Tuesday Fellowship",
     weekday: 2,
     frequency: "weekly",
-    summary: "Tuesdays, 7:00 PM",
-    startTime: "19:00",
-    durationMinutes: 90, // TODO: confirm
+    summary: "Tuesdays, 8:00–9:00 PM",
+    startTime: "20:00",
+    durationMinutes: 60,
     description: "Worship, prayer and teaching through a series, book by book. The heart of our week.",
     art: "sunset",
   },
@@ -112,9 +112,9 @@ export const meetingSchedule: Meeting[] = [
     name: "Thursday Fellowship",
     weekday: 4,
     frequency: "weekly",
-    summary: "Thursdays, 7:00 PM",
-    startTime: "19:00",
-    durationMinutes: 90, // TODO: confirm
+    summary: "Thursdays, 8:00–9:00 PM",
+    startTime: "20:00",
+    durationMinutes: 60,
     description: "A lighter midweek gathering: a short word, open conversation and praying for one another.",
     art: "together",
   },

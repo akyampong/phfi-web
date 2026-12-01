@@ -6,7 +6,7 @@ import { meetingSchedule } from "@/config/site";
 import { upcomingMeetings } from "@/lib/schedule";
 
 /**
- * "Next live: Tuesday Fellowship, Tuesday 25 November at 7:00 PM", in the visitor's own time
+ * "Next live: Tuesday Fellowship, Tuesday 25 November at 8:00 PM", in the visitor's own time
  * zone (only the browser knows it, so the line fills in once the page has loaded; its space is
  * kept so nothing moves).
  */

@@ -44,7 +44,7 @@ function fromNow(target: Date, now: Date) {
   return rtf.format(Math.round(hours / 24), "day");
 }
 
-/** "Tuesday 24 November at 7:00 PM" in the visitor's zone; just the date for untimed meetings. */
+/** "Tuesday 24 November at 8:00 PM" in the visitor's zone; just the date for untimed meetings. */
 export function describeOccurrence(o: Occurrence) {
   return o.timed ? `${dayAndDate(o.start)} at ${time(o.start)}` : churchDate(o.start);
 }
