@@ -9,9 +9,24 @@ import { WaysToJoin } from "@/components/home/ways-to-join";
 import { PageTransition } from "@/components/layout/page-transition";
 import { Reveal } from "@/components/ui/reveal";
 import { siteConfig } from "@/config/site";
-import { bentoTiles, featured, heroSlides, nextSteps, recent, thisWeek, ways } from "@/content/home";
+import { cacheLife } from "next/cache";
+import { bentoTilesFor, featured, heroSlidesFor, nextSteps, recent, seriesFor, thisWeek, ways } from "@/content/home";
+import { getCatalogue } from "@/lib/watch";
 
-export default function HomePage() {
+/**
+ * This month's series, and whether its first message is on /watch yet. Worked out again each
+ * hour, so the home page moves on to the next month's series on the 1st by itself.
+ */
+async function getMonthSeries() {
+  "use cache";
+  cacheLife("hours");
+  const series = seriesFor(new Date());
+  const { series: all } = await getCatalogue();
+  return { series, started: Boolean(series && all.some((s) => s.slug === series.slug)) };
+}
+
+export default async function HomePage() {
+  const { series, started } = await getMonthSeries();
   return (
     // Spacing rhythm (phone / tablet / desktop):
     //   hero carousel            flush under the navbar, 12px from each screen edge
@@ -26,7 +41,7 @@ export default function HomePage() {
         <div className="flex flex-col gap-24 md:gap-32 lg:gap-40">
           {/* Pulled out past the container's padding: 20 − 8 = 12px and 32 − 20 = 12px from the edge */}
           <div className="-mx-2 md:-mx-5">
-            <HeroCarousel slides={heroSlides} />
+            <HeroCarousel slides={heroSlidesFor(series, started)} />
           </div>
 
           {/* Everything after the hero sits in the 1440px reading column */}
@@ -37,7 +52,7 @@ export default function HomePage() {
             <Reveal>
               <FeaturedMessage message={featured} />
             </Reveal>
-            <Bento tiles={bentoTiles} />
+            <Bento tiles={bentoTilesFor(series, started)} />
             <RecentGrid items={recent} />
             <NextSteps steps={nextSteps} />
             <Reveal>

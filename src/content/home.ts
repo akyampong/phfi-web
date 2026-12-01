@@ -276,7 +276,7 @@ export type HeroSlide = {
   photo: Photo;
 };
 
-export const heroSlides: HeroSlide[] = [
+const fixedSlides: HeroSlide[] = [
   {
     id: "welcome",
     eyebrow: "Purpose House Fellowship International",
@@ -289,20 +289,7 @@ export const heroSlides: HeroSlide[] = [
       alt: "Hands raised in worship under blue stage light",
     },
   },
-  {
-    id: "building-capacity",
-    eyebrow: "This month’s series",
-    headline: "Building\nCapacity",
-    text: "Our series for November. Catch up on every\nmessage, then join us live for the rest.",
-    primary: { label: "Watch the series", href: "/watch/series/building-capacity" },
-    secondary: { label: "Latest message", href: "/watch/faith-that-waits" },
-    // TODO: swap for the series artwork when there is one.
-    photo: unsplash(
-      "1488381297039-d6ee94af777e",
-      "An open Bible on a wooden table beside a coffee mug",
-      "opened-book-beside-black-ceramic-mug-2KJjKrod2RA",
-    ),
-  },
+  // This month's series goes here: see heroSlidesFor below
   {
     id: "jericho-hour",
     eyebrow: "End of the month",
@@ -386,16 +373,8 @@ export type BentoTile = {
 
 const meetingSummary = (name: string) => meetingSchedule.find((m) => m.name === name)?.summary ?? "";
 
-export const bentoTiles: BentoTile[] = [
-  {
-    label: "This month’s series",
-    title: "Building Capacity.",
-    detail: "Our series for November",
-    action: "Watch the series",
-    href: "/watch/series/building-capacity",
-    motif: "rings",
-    colour: "#1e6447",
-  },
+/** The tiles after the series: see bentoTilesFor below. */
+const fixedTiles: BentoTile[] = [
   // The three meetings. On the page, whichever meets next moves up beside the series as
   // the wide "Next up" tile; this order (the schedule's) is only the starting point.
   {
@@ -435,6 +414,109 @@ export const bentoTiles: BentoTile[] = [
     calendar: true,
   },
 ];
+
+/**
+ * The series for each month, by month ("2026-12"). The home page shows the current month's
+ * (in its hero and as the first bento tile) and moves on to the next by itself on the 1st.
+ * Add next month's ahead of time. `slug` matches its series in content/watch.ts, so the
+ * buttons go to /watch/series/{slug} once its first message is up; until then they point to
+ * the live meetings instead.
+ */
+export type MonthlySeries = {
+  month: string;
+  slug: string;
+  title: string;
+  /** The hero headline: two lines split by \n, as in HeroSlide (or one, for a single word). */
+  headline: string;
+  colour: string;
+  motif: BentoTile["motif"];
+  photo: Photo;
+};
+
+export const monthlySeries: MonthlySeries[] = [
+  {
+    month: "2026-11",
+    slug: "building-capacity",
+    title: "Building Capacity",
+    headline: "Building\nCapacity",
+    colour: "#1e6447",
+    motif: "rings",
+    // TODO: swap for the series artwork when there is one.
+    photo: unsplash(
+      "1488381297039-d6ee94af777e",
+      "An open Bible on a wooden table beside a coffee mug",
+      "opened-book-beside-black-ceramic-mug-2KJjKrod2RA",
+    ),
+  },
+  {
+    month: "2026-12",
+    slug: "thanksgiving",
+    title: "Thanksgiving",
+    // One word: one line, rather than breaking it
+    headline: "Thanksgiving",
+    colour: "#6e2f1c",
+    motif: "sunset",
+    // TODO: swap for the series artwork when there is one.
+    photo: unsplash(
+      "1778784534336-ef8e8ec6ad7c",
+      "Two hands held open in prayer",
+      "two-hands-held-open-in-a-gesture-of-prayer-0DMKV7-otWE",
+    ),
+  },
+];
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * The series for the month `date` falls in (in Ghana's time, which is UTC). A month with none
+ * set shows no series slide or tile, rather than last month's under "This month's series".
+ */
+export function seriesFor(date: Date): MonthlySeries | undefined {
+  const month = date.toISOString().slice(0, 7);
+  return monthlySeries.find((s) => s.month === month);
+}
+
+/** "November" for "2026-11". */
+const monthName = (series: MonthlySeries) => MONTHS[Number(series.month.slice(5, 7)) - 1];
+
+/**
+ * The hero's slides, with this month's series second. `started`: whether the series has
+ * messages on /watch yet (before then there's no series page to send people to).
+ */
+export function heroSlidesFor(series: MonthlySeries | undefined, started: boolean): HeroSlide[] {
+  if (!series) return fixedSlides;
+  const slide: HeroSlide = {
+    id: series.slug,
+    eyebrow: "This month’s series",
+    headline: series.headline,
+    text: started
+      ? `Our series for ${monthName(series)}. Catch up on every\nmessage, then join us live for the rest.`
+      : `Our series for ${monthName(series)}, on Tuesdays.\nJoin us live to be part of it.`,
+    primary: started
+      ? { label: "Watch the series", href: `/watch/series/${series.slug}` }
+      : { label: "Join us live", href: "/live", liveOnly: true },
+    secondary: started ? { label: "Latest message", href: "/watch" } : { label: "See meeting times", href: "/#meeting-times" },
+    photo: series.photo,
+  };
+  return [fixedSlides[0], slide, ...fixedSlides.slice(1)];
+}
+
+/** The bento tiles, with this month's series first. */
+export function bentoTilesFor(series: MonthlySeries | undefined, started: boolean): BentoTile[] {
+  if (!series) return fixedTiles;
+  return [
+    {
+      label: "This month’s series",
+      title: `${series.title}.`,
+      detail: `Our series for ${monthName(series)}`,
+      action: started ? "Watch the series" : "See meeting times",
+      href: started ? `/watch/series/${series.slug}` : "/#meeting-times",
+      motif: series.motif,
+      colour: series.colour,
+    },
+    ...fixedTiles,
+  ];
+}
 
 /**
  * This week's Bible verse and three prayer points, shown under the hero.

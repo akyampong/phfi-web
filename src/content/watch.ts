@@ -41,6 +41,14 @@ export type SeriesDetails = {
 
 export const seriesDetails: SeriesDetails[] = [
   {
+    // December. Videos join it with a "Series: Thanksgiving" line in their description.
+    slug: "thanksgiving",
+    title: "Thanksgiving",
+    description: "Our series for December: giving thanks to God for all he has done, and learning to live with grateful hearts.",
+    colour: "#6e2f1c",
+    motif: "sunset",
+  },
+  {
     slug: "building-capacity",
     title: "Building Capacity",
     description:
