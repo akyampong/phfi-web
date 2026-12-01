@@ -21,6 +21,8 @@ export const siteConfig = {
 export const indexingAllowed = process.env.ALLOW_INDEXING === "1";
 
 export const mainNav: NavItem[] = [
+  // Only the home page itself marks it as active (see nav-list.tsx), not every page under "/"
+  { label: "Home", href: "/" },
   { label: "Watch", href: "/watch", match: ["/live", "/podcast"], showsLive: true },
   { label: "Read", href: "/read", match: ["/topics", "/scripture"] },
   { label: "Give", href: "/give" },
