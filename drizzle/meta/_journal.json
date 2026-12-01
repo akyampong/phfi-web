@@ -8,6 +8,13 @@
       "when": 1795618478279,
       "tag": "0000_fearless_norman_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796156066638,
+      "tag": "0001_striped_blade",
+      "breakpoints": true
     }
   ]
 }

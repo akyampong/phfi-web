@@ -3,12 +3,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { Check, Mail, RotateCcw } from "lucide-react";
+import { Check, Download, Mail, RotateCcw } from "lucide-react";
 import { SignInPrompt } from "@/components/auth/sign-in-prompt";
 import { actionButton } from "@/components/ui/styles";
 import { meetingTimeZoneId } from "@/config/site";
 import { db } from "@/db";
-import { message } from "@/db/schema";
+import { message, newsletterSubscriber } from "@/db/schema";
 import { getSession } from "@/lib/session";
 import { isTeamEmail } from "@/lib/team";
 import { setMessageStatus } from "./actions";
@@ -64,7 +64,7 @@ async function Inbox({ searchParams }: Pick<PageProps<"/inbox">, "searchParams">
   ].filter((f) => f !== undefined);
   const href = (next: { show?: string; kind?: string }) => `/inbox?${new URLSearchParams({ show: next.show ?? show, kind: next.kind ?? kind })}`;
 
-  const [rows, [counts]] = await Promise.all([
+  const [rows, [counts], [subscribers]] = await Promise.all([
     db
       .select()
       .from(message)
@@ -74,6 +74,7 @@ async function Inbox({ searchParams }: Pick<PageProps<"/inbox">, "searchParams">
     db
       .select({ fresh: sql<number>`count(*) filter (where ${message.status} = 'new')`.mapWith(Number) })
       .from(message),
+    db.select({ count: sql<number>`count(*)`.mapWith(Number) }).from(newsletterSubscriber),
   ]);
 
   return (
@@ -85,6 +86,12 @@ async function Inbox({ searchParams }: Pick<PageProps<"/inbox">, "searchParams">
             {counts?.fresh ? `${counts.fresh} new` : "Nothing new"} · Signed in as {session.user.name}
           </p>
         </div>
+        {/* Everyone signed up for the weekly email, to import into the service that sends it.
+            A plain link (not <Link>), since it's a file to download rather than a page. */}
+        <a href="/inbox/newsletter.csv" download className={actionButton}>
+          <Download aria-hidden className="size-4" />
+          Newsletter list ({(subscribers?.count ?? 0).toLocaleString()})
+        </a>
       </header>
 
       <nav aria-label="Filter" className="mt-8 flex flex-wrap gap-x-6 gap-y-3">

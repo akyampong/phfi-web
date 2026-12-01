@@ -43,6 +43,7 @@ export const privacy: LegalPage = {
         "Your account: your name and email address, and your profile picture if you sign in with Google. There’s no password to keep: you sign in with Google or with a code we email you.",
         "What you keep in your account: the messages and articles you save, and how far you’ve watched each message, so you can pick up where you left off.",
         "Prayer requests and messages you send us: what you write, and your name and email address if you give them. Prayer requests can be sent without a name.",
+        "The weekly email: your email address and when you signed up, if you sign up for it.",
         "Signing in: when you sign in we note the time, your IP address and your browser, to keep your account secure.",
       ],
       after: ["Your choice of light or dark mode is kept in your own browser, not by us."],
@@ -50,7 +51,7 @@ export const privacy: LegalPage = {
     {
       title: "What we use it for",
       paragraphs: [
-        "To run your account, to email you a sign-in code, to pray for you and get in touch if you’ve asked us to, and to answer your messages.",
+        "To run your account, to email you a sign-in code, to pray for you and get in touch if you’ve asked us to, to answer your messages, and to send the weekly email to those who’ve signed up for it.",
         "We don’t sell your information, use it for advertising, or add you to mailing lists you didn’t ask to join.",
       ],
     },
@@ -62,7 +63,7 @@ export const privacy: LegalPage = {
       ],
       list: [
         "Our hosting and database providers, which run the website and store its information.",
-        "Resend, which sends our sign-in emails.",
+        "Resend, which sends our sign-in emails, and the service that sends our weekly email.",
         "Google, if you choose to sign in with Google.",
         "YouTube, which plays our videos and live streams.",
       ],
@@ -77,7 +78,7 @@ export const privacy: LegalPage = {
     {
       title: "How long we keep it",
       paragraphs: [
-        "Your account and everything in it stay until you delete them. Prayer requests and messages are kept for as long as our team needs them to care for you, and we delete them sooner if you ask. Sign-in records are cleared when they expire.",
+        "Your account and everything in it stay until you delete them. Prayer requests and messages are kept for as long as our team needs them to care for you, and we delete them sooner if you ask. Sign-in records are cleared when they expire. You stay signed up for the weekly email until you unsubscribe, using the link in any of the emails or by sending us a message.",
       ],
     },
     {
