@@ -18,8 +18,7 @@ export function Avatar({ id, image, size }: { id: string; image?: string | null;
       alt=""
       width={size}
       height={size}
-      // Generated blobs are tiny SVGs already; Google's pictures go through the resizer
-      unoptimized={!image}
+      unoptimized
       className="shrink-0 rounded-full object-cover"
       style={{ width: size, height: size }}
     />

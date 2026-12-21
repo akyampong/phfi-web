@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     remotePatterns: [
       // Photos from Unsplash (free licence). Only their photo paths are allowed.
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" },
