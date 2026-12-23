@@ -44,3 +44,7 @@ next-env.d.ts
 
 # local database
 local.db*
+
+# Build-time image variants
+/public/resized/
+/src/lib/image-variants.json
